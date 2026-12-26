@@ -48,6 +48,12 @@ Vietnam_Tourism_Clustering/
    ```
    *(Hoặc nếu đã kích hoạt môi trường `tourism` / cài gói từ `requirements.txt`: `streamlit run app.py`)*
 
+## Deploy miễn phí lên Render (Link chạy chính thức)
+Dự án đã có sẵn cấu hình chuẩn cho Render (`render.yaml`, `.python-version`, `.streamlit/config.toml`):
+1. Đăng nhập [dashboard.render.com](https://dashboard.render.com) bằng tài khoản GitHub.
+2. **Cách 1 (Khuyên dùng - Blueprint):** Chọn **New + -> Blueprint**, trỏ tới repo `Vietnam_Tourism_Clustering` -> Render tự đọc `render.yaml` và triển khai gói Free.
+3. **Cách 2 (Web Service thủ công):** Chọn **New + -> Web Service**, nhánh `main`, **Build Command:** `pip install -r requirements.txt`, **Start Command:** `streamlit run app.py --server.port $PORT --server.address 0.0.0.0`, biến môi trường `PYTHON_VERSION=3.11.11`.
+
 ## Cách chạy nhanh trên Google Colab (cho Notebook)
 1. Truy cập [colab.research.google.com](https://colab.research.google.com).
 2. Chọn **Tải sổ tay lên (Upload notebook)** và mở lần lượt các file trong `notebooks/`.
