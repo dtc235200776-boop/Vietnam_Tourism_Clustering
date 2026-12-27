@@ -1,0 +1,39 @@
+% ==============================================================================
+% PHỤ LỤC B: HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH
+% ==============================================================================
+
+\chapter{HƯỚNG DẪN CÀI ĐẶT VÀ VẬN HÀNH}
+\label{app:installation}
+
+\section{Yêu cầu hệ thống}
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Hệ điều hành:} Windows 10/11 64-bit, Ubuntu 20.04+ hoặc macOS 12+.
+    \item \textbf{Python:} Phiên bản 3.11 (khuyến nghị 3.11.11 -- 3.11.18 để tương thích tốt nhất với \texttt{underthesea} và các tệp mô hình \texttt{.pkl}).
+    \item \textbf{Bộ nhớ RAM:} Tối thiểu 4 GB RAM (ứng dụng web hoạt động nhẹ trên gói Render Free 512 MB RAM).
+\end{itemize}
+
+\section{Cài đặt môi trường và chạy cục bộ}
+
+\begin{lstlisting}[language=bash, caption={Tạo môi trường Conda và cài đặt thư viện dự án}]
+# 1. Tạo môi trường Python 3.11
+conda create -n tourism python=3.11 -y
+conda activate tourism
+
+# 2. Cài đặt toàn bộ gói phụ thuộc từ requirements.txt
+pip install -r requirements.txt
+
+# 3. Khởi chạy ứng dụng Web Demo Streamlit
+python -m streamlit run app.py
+\end{lstlisting}
+
+Sau khi chạy lệnh trên, mở trình duyệt tại địa chỉ \url{http://localhost:8501} để sử dụng giao diện.
+
+\section{Triển khai miễn phí lên Render}
+
+Dự án đã chuẩn bị sẵn các tệp cấu hình \texttt{render.yaml}, \texttt{.python-version} và \texttt{.streamlit/config.toml}:
+\begin{enumerate}[label=\arabic*.]
+    \item Đăng nhập \url{https://dashboard.render.com} bằng tài khoản GitHub.
+    \item Chọn \textbf{New + $\rightarrow$ Blueprint} và liên kết tới repository \texttt{Vietnam\_Tourism\_Clustering} (nhánh \texttt{main}).
+    \item Render sẽ tự động cài đặt Python 3.11.11, thực thi \texttt{pip install -r requirements.txt} và khởi chạy máy chủ bằng lệnh \texttt{streamlit run app.py --server.port \$PORT --server.address 0.0.0.0}.
+\end{enumerate}

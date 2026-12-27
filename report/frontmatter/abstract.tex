@@ -1,0 +1,18 @@
+% ==============================================================================
+% FRONTMATTER: ABSTRACT.TEX
+% Tóm tắt báo cáo học phần và từ khóa nghiên cứu (Keywords).
+% ==============================================================================
+
+\chapter*{TÓM TẮT BÁO CÁO}
+\addcontentsline{toc}{chapter}{TÓM TẮT BÁO CÁO}
+
+Báo cáo học phần \textbf{\course} với đề tài \textbf{``\reporttitle''} trình bày quy trình nghiên cứu, tiền xử lý dữ liệu đa dạng thức và thử nghiệm các thuật toán học máy không giám sát nhằm tự động phân nhóm các điểm đến du lịch tại Việt Nam, kết hợp xây dựng ứng dụng web demo tương tác.
+
+Trong bối cảnh dữ liệu mô tả điểm du lịch trên các nền tảng trực tuyến tồn tại chủ yếu dưới dạng văn bản tiếng Việt phi cấu trúc và chưa có nhãn phân loại sẵn, đề tài khai thác bộ dữ liệu gồm 315 điểm du lịch tiêu biểu trên 63 tỉnh/thành cũ (ánh xạ sang 34 đơn vị hành chính mới và 6 vùng địa lý). Quy trình xử lý kết hợp tách từ tiếng Việt (\texttt{underthesea}), lọc từ dừng, vector hóa TF-IDF (500 đặc trưng $1$--$2$ gram), giảm chiều bằng Phân tích ngữ nghĩa ẩn (TruncatedSVD, 30 thành phần), chuẩn hóa điểm đánh giá (\texttt{rating}) và chuẩn hóa vector theo chuẩn $L_2$.
+
+Trên không gian đặc trưng $31$ chiều đã chuẩn hóa, báo cáo thực nghiệm và đối chiếu bốn thuật toán phân cụm tiêu biểu gồm K-Means, Agglomerative Clustering (liên kết Ward kèm Dendrogram), Gaussian Mixture Models (GMM) và DBSCAN thông qua phương pháp Elbow và ba chỉ số đánh giá nội tại (Silhouette Score, Davies-Bouldin Index, Calinski-Harabasz Index). Kết quả cho thấy \textbf{K-Means với $k = 6$} đạt hiệu năng tổng thể tốt nhất (Silhouette = $0{,}1465$, Davies-Bouldin = $2{,}3647$, Calinski-Harabasz = $33{,}89$), phân tách rõ ràng sáu nhóm điểm đến mang ý nghĩa thực tế như Biển đảo \& Nghỉ dưỡng, Du lịch Tâm linh \& Kiến trúc Chùa, Văn hóa -- Lịch sử \& Chợ địa phương, Tham quan -- Check-in, Di sản \& Danh thắng Nổi bật và Thiên nhiên -- Khám phá tiềm năng. Cuối cùng, toàn bộ mô hình và pipeline đã được đóng gói thành ứng dụng web Streamlit cho phép tra cứu trực quan và dự đoán cụm cho địa điểm mới.
+
+\vspace{1.0cm}
+\noindent\textbf{Từ khóa:} Học máy không giám sát, Phân cụm dữ liệu, K-Means, Xử lý ngôn ngữ tự nhiên tiếng Việt, TF-IDF, TruncatedSVD, Du lịch Việt Nam, Streamlit.
+
+\clearpage

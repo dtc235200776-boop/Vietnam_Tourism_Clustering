@@ -1,0 +1,69 @@
+% ==============================================================================
+% PHỤ LỤC A: MÃ NGUỒN CHƯƠNG TRÌNH
+% ==============================================================================
+
+\chapter{MÃ NGUỒN CHƯƠNG TRÌNH}
+\label{app:sourcecode}
+
+\section{Liên kết kho mã nguồn (Repository)}
+
+Toàn bộ mã nguồn, dữ liệu, Jupyter Notebook thực nghiệm và tệp mô hình đã huấn luyện của dự án được lưu trữ tại kho mã nguồn GitHub:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Địa chỉ repository:} \url{https://github.com/dtc235200776-boop/Vietnam_Tourism_Clustering}
+    \item \textbf{Nhánh chính (Main branch):} \texttt{main}
+    \item \textbf{Ứng dụng Web Demo:} \texttt{app.py} (hỗ trợ chạy cục bộ và triển khai trên Render)
+\end{itemize}
+
+\section{Cấu trúc thư mục dự án}
+
+\begin{lstlisting}[language={}, caption={Cấu trúc thư mục dự án Vietnam\_Tourism\_Clustering}, label={lst:tree}]
+Vietnam_Tourism_Clustering/
+|-- data/
+|   |-- places.csv                     # Dữ liệu gốc (315 điểm du lịch, 9 cột)
+|   |-- places_excel_utf8bom.csv       # Bản UTF-8 BOM mở trực tiếp trên Excel
+|   |-- places_cleaned.csv             # Dữ liệu sạch sau tiền xử lý
+|   |-- X_features.npy                 # Ma trận đặc trưng (315 x 31)
+|   `-- places_clustered.csv           # Dữ liệu gắn nhãn cụm & tọa độ PCA 2D
+|-- notebooks/
+|   |-- 01_EDA_va_TienXuLy.ipynb       # Giai đoạn 1 & 2: EDA và tiền xử lý
+|   |-- 02_HuanLuyen_va_DanhGia.ipynb  # Giai đoạn 3: Huấn luyện & so sánh 4 mô hình
+|   `-- 03_PhanTichCum_va_HoSo.ipynb   # Giai đoạn 4: Phân tích & đặt tên 6 cụm
+|-- models/
+|   |-- tfidf_vectorizer.pkl           # Bộ vector hóa TF-IDF (500 đặc trưng)
+|   |-- svd_model.pkl                  # Mô hình giảm chiều TruncatedSVD (30 chiều)
+|   |-- rating_scaler.pkl              # StandardScaler cho biến rating
+|   |-- preprocessing_config.pkl       # Tham số tiền xử lý & danh sách stopwords
+|   |-- kmeans_best_model.pkl          # Mô hình K-Means tối ưu (k = 6)
+|   |-- gmm_model.pkl                  # Mô hình Gaussian Mixture (full, k = 6)
+|   |-- agg_model.pkl                  # Mô hình Agglomerative Clustering (Ward)
+|   |-- pca_2d.pkl                     # Mô hình chiếu PCA 2D
+|   |-- clustering_metadata.pkl        # Bảng so sánh 4 thuật toán
+|   `-- cluster_labels.pkl             # Hồ sơ chi tiết 6 cụm du lịch
+|-- docs/
+|   `-- DTC235200776_TranManhTrung_SuonDuAn.docx
+|-- report/                            # Mã nguồn báo cáo LaTeX hoàn chỉnh
+|-- app.py                             # Ứng dụng Web Demo Streamlit
+|-- render.yaml                        # Cấu hình triển khai Render Free
+|-- requirements.txt                   # Thư viện Python ghim phiên bản chuẩn
+`-- README.md                          # Tài liệu hướng dẫn dự án
+\end{lstlisting}
+
+\section{Hàm suy luận phân cụm cho địa điểm mới}
+
+\begin{lstlisting}[language=Python, caption={Trích đoạn hàm tiền xử lý và biến đổi đặc trưng trong \texttt{app.py}}, label={lst:infer_code}]
+def transform_new_place(description, keywords, rating, artifacts):
+    stopwords = set(artifacts["prep_cfg"]["stopwords"])
+    rating_weight = float(artifacts["prep_cfg"]["rating_weight"])
+
+    text_combined = f"{description.strip()} {keywords.strip()}".strip()
+    tokens = preprocess_vi_text(text_combined, stopwords)
+
+    X_tfidf = artifacts["tfidf"].transform([tokens])
+    X_svd = artifacts["svd"].transform(X_tfidf)
+    rating_df = pd.DataFrame([[rating]], columns=["rating_filled"])
+    X_rating = artifacts["scaler"].transform(rating_df)
+
+    X_raw = np.hstack([X_svd, X_rating * rating_weight])
+    X_l2 = normalize(X_raw, norm="l2")
+    return X_l2, tokens
+\end{lstlisting}

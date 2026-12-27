@@ -1,0 +1,55 @@
+% ==============================================================================
+% PHỤ LỤC C: KẾT QUẢ THỰC NGHIỆM VÀ SIÊU THAM SỐ
+% ==============================================================================
+
+\chapter{KẾT QUẢ THỰC NGHIỆM VÀ SIÊU THAM SỐ}
+\label{app:hyperparams}
+
+\section{Bảng tổng hợp siêu tham số của toàn bộ pipeline}
+
+\cref{tab:hyperparams} tổng hợp các tham số cố định dùng trong tiền xử lý và huấn luyện bốn thuật toán phân cụm nhằm bảo đảm tính tái lập (reproducibility).
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng thiết lập tham số cho tiền xử lý và các mô hình phân cụm}
+\label{tab:hyperparams}
+\begin{tabularx}{\textwidth}{l l X}
+    \toprule
+    \textbf{Thành phần} & \textbf{Tham số thiết lập} & \textbf{Ý nghĩa} \\
+    \midrule
+    Điền khuyết \texttt{rating} & \texttt{median = 4.40} & Thay thế 1 giá trị thiếu tại \texttt{id = 95} \\
+    \texttt{TfidfVectorizer} & \texttt{ngram=(1,2)}, \texttt{min\_df=2}, \texttt{max\_features=500} & Giữ 500 đặc trưng từ vựng 1--2 gram tiêu biểu \\
+    \texttt{TruncatedSVD} & \texttt{n\_components=30}, \texttt{random\_state=42} & Giảm chiều TF-IDF, giữ $39{,}24\%$ phương sai \\
+    Trọng số \texttt{rating} & \texttt{rating\_weight = 0.5} & Cân bằng thang đo với thành phần văn bản \\
+    Chuẩn hóa vector & \texttt{normalize(..., norm='l2')} & Đưa đặc trưng về chuẩn Cosine-ready \\
+    \texttt{KMeans} & \texttt{n\_clusters=6}, \texttt{n\_init=20}, \texttt{random\_state=42} & Mô hình tối ưu được chọn \\
+    \texttt{Agglomerative} & \texttt{n\_clusters=6}, \texttt{linkage='ward'} & Phân cụm phân cấp tối thiểu hóa phương sai \\
+    \texttt{GaussianMixture} & \texttt{n\_components=6}, \texttt{covariance\_type='full'} & Phân cụm mềm EM tối ưu theo Silhouette \\
+    \texttt{DBSCAN} & \texttt{eps=0.70}, \texttt{min\_samples=3} & Chọn theo đồ thị 4-NN và lưới tham số \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Bảng phân bố số lượng điểm du lịch theo vùng và cụm}
+
+\cref{tab:region_cluster_cross} trình bày chi tiết số lượng địa điểm của từng cụm trên 6 vùng địa lý Việt Nam.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng chéo phân bố 6 cụm K-Means theo 6 vùng địa lý}
+\label{tab:region_cluster_cross}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X c c c c c c}
+    \toprule
+    \textbf{Vùng địa lý} & \textbf{Cụm 0} & \textbf{Cụm 1} & \textbf{Cụm 2} & \textbf{Cụm 3} & \textbf{Cụm 4} & \textbf{Cụm 5} \\
+    \midrule
+    Bắc Trung Bộ & 6 & 1 & 5 & 5 & 11 & 2 \\
+    Duyên hải Nam Trung Bộ và Tây Nguyên & 20 & 1 & 8 & 15 & 11 & 10 \\
+    Trung du và miền núi phía Bắc & 15 & 1 & 19 & 12 & 23 & 0 \\
+    Đông Nam Bộ & 3 & 3 & 8 & 7 & 12 & 2 \\
+    Đồng bằng sông Cửu Long & 1 & 9 & 18 & 13 & 14 & 5 \\
+    Đồng bằng sông Hồng & 8 & 5 & 8 & 22 & 12 & 0 \\
+    \midrule
+    \textbf{Tổng cộng (315)} & \textbf{53} & \textbf{20} & \textbf{66} & \textbf{74} & \textbf{83} & \textbf{19} \\
+    \bottomrule
+\end{tabularx}
+\end{table}

@@ -1,0 +1,87 @@
+% ==============================================================================
+% CHƯƠNG 1: TỔNG QUAN VỀ ĐỀ TÀI
+% ==============================================================================
+
+\chapter{TỔNG QUAN VỀ ĐỀ TÀI}
+\label{chap:tongquan}
+
+\section{Bối cảnh và tính cấp thiết của đề tài}
+\label{sec:boicanh}
+
+Việt Nam sở hữu hệ thống tài nguyên du lịch phong phú trải dài trên 6 vùng địa lý, bao gồm nhiều loại hình đa dạng như du lịch biển đảo, di sản lịch sử -- văn hóa, du lịch tâm linh, sinh thái rừng núi và khám phá thiên nhiên. Tuy nhiên, trên phần lớn các cổng thông tin du lịch trực tuyến hiện nay, dữ liệu giới thiệu địa điểm chủ yếu tồn tại dưới dạng văn bản mô tả tiếng Việt tự do (unstructured text) kèm các thẻ từ khóa rời rạc và điểm đánh giá từ người dùng, chưa được phân nhóm chủ đề một cách có hệ thống.
+
+Việc thiếu cơ chế phân nhóm tự động gây khó khăn cho du khách khi tìm kiếm điểm đến có trải nghiệm tương đồng, đồng thời hạn chế khả năng quy hoạch tuyến điểm và gợi ý tour theo sở thích của các đơn vị lữ hành. Trong bối cảnh đó, việc ứng dụng các thuật toán \textbf{Học máy không giám sát (Unsupervised Learning)} kết hợp kỹ thuật \textbf{Xử lý ngôn ngữ tự nhiên tiếng Việt (Vietnamese NLP)} để tự động khám phá cấu trúc nhóm ẩn từ dữ liệu mô tả và đánh giá là hướng tiếp cận thiết thực, hiệu quả và có giá trị ứng dụng cao \cite{pedregosa2011scikit,underthesea_nlp}.
+
+Báo cáo học phần \textbf{\course} tập trung nghiên cứu và hiện thực hóa đề tài \textbf{``\reporttitle''}, xây dựng quy trình khép kín từ khám phá dữ liệu, tiền xử lý văn bản tiếng Việt, đối chiếu bốn thuật toán phân cụm đến trực quan hóa hồ sơ cụm và triển khai ứng dụng web demo tương tác.
+
+\section{Lý do chọn đề tài}
+\label{sec:lydo}
+
+Đề tài được lựa chọn dựa trên ba cơ sở chính:
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Ý nghĩa thực tiễn:} Giúp tự động phân loại 315 điểm du lịch tiêu biểu trên khắp cả nước thành các nhóm đặc trưng rõ ràng (như biển đảo nghỉ dưỡng, chùa chiền tâm linh, di tích lịch sử -- chợ văn hóa, danh thắng nổi bật), hỗ trợ du khách tra cứu nhanh và tìm địa điểm thay thế tương đồng.
+    \item \textbf{Tính khả thi về dữ liệu và công nghệ:} Bộ dữ liệu \texttt{places.csv} \cite{vietnam_travel_dataset} cung cấp đầy đủ mô tả tiếng Việt (315/315 bản ghi), điểm đánh giá và thông tin địa lý sau sáp nhập 34 đơn vị hành chính; kết hợp tốt với hệ sinh thái Python, \texttt{underthesea}, \texttt{scikit-learn} và \texttt{Streamlit}.
+    \item \textbf{Giá trị học thuật toàn diện:} Đề tài cho phép sinh viên thực hành đầy đủ chuỗi kỹ thuật của bài toán học không giám sát trên dữ liệu hỗn hợp (văn bản + số), bao gồm xử lý mất cân bằng phương sai đặc trưng (chuẩn hóa $L_2$), lựa chọn số cụm tối ưu và đánh giá bằng các độ đo nội tại chuẩn quốc tế.
+\end{enumerate}
+
+\section{Mục tiêu nghiên cứu}
+\label{sec:muctieu}
+
+Mục tiêu tổng quát của đề tài là xây dựng thành công hệ thống phân cụm điểm du lịch Việt Nam đáp ứng bốn mục tiêu cụ thể:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Mục tiêu 1 (EDA \& Tiền xử lý):} Khám phá đặc điểm tập dữ liệu 315 điểm du lịch; xây dựng pipeline xử lý dữ liệu khuyết, tách từ tiếng Việt (\texttt{underthesea}), vector hóa TF-IDF kết hợp giảm chiều TruncatedSVD và chuẩn hóa điểm đánh giá (\texttt{rating}).
+    \item \textbf{Mục tiêu 2 (Huấn luyện \& So sánh mô hình):} Triển khai, tinh chỉnh và đối chiếu bốn thuật toán phân cụm thuộc nhánh Học không giám sát gồm \textbf{K-Means}, \textbf{Agglomerative Clustering}, \textbf{Gaussian Mixture Models (GMM)} và \textbf{DBSCAN} thông qua phương pháp Elbow và ba chỉ số Silhouette, Davies-Bouldin, Calinski-Harabasz.
+    \item \textbf{Mục tiêu 3 (Phân tích ngữ nghĩa cụm):} Chiếu không gian đặc trưng xuống 2D bằng PCA, trích xuất từ khóa TF-IDF nổi bật, phân bố điểm đánh giá và vùng miền để đặt tên có ý nghĩa thực tế cho từng cụm.
+    \item \textbf{Mục tiêu 4 (Demo \& Triển khai Web):} Xây dựng ứng dụng web bằng \textbf{Streamlit} cho phép tra cứu trực quan các cụm và dự đoán cụm phù hợp cùng Top 5 điểm tương đồng cho một địa điểm mới.
+\end{itemize}
+
+\section{Tổng quan bộ dữ liệu sử dụng}
+\label{sec:dulieu_tongquan}
+
+Dữ liệu đầu vào của đề tài là tệp \texttt{places.csv} kế thừa từ dự án mã nguồn mở \textit{VietNam-Travel-Recommendation-System} \cite{vietnam_travel_dataset}, gồm \textbf{315 bản ghi} đại diện cho 63 tỉnh/thành phố trước đây (mỗi tỉnh cũ đúng 5 điểm tiêu biểu), đã được ánh xạ sang \textbf{34 đơn vị hành chính mới} và \textbf{6 vùng địa lý}. Cấu trúc các trường dữ liệu được tóm tắt trong \cref{tab:dataset_schema}.
+
+\begin{table}[htbp]
+\centering
+\caption{Cấu trúc và tình trạng dữ liệu gốc \texttt{places.csv} (315 bản ghi)}
+\label{tab:dataset_schema}
+\begin{tabularx}{\textwidth}{l l c X}
+    \toprule
+    \textbf{Tên trường} & \textbf{Kiểu dữ liệu} & \textbf{Thiếu} & \textbf{Vai trò trong hệ thống} \\
+    \midrule
+    \texttt{id}, \texttt{name} & Số / Chuỗi & 0 & Định danh và tên địa điểm (tra cứu, hiển thị) \\
+    \texttt{province}, \texttt{old\_province} & Chuỗi & 0 & Thông tin 34 tỉnh mới và 63 tỉnh cũ \\
+    \texttt{region} & Chuỗi & 0 & Phân vùng địa lý (6 vùng trên cả nước) \\
+    \texttt{description} & Văn bản & 0 & Mô tả ngắn tiếng Việt, nguồn đặc trưng chính \\
+    \texttt{keywords} & Văn bản & 100 & Từ khóa loại hình, gộp với \texttt{description} \\
+    \texttt{rating} & Số thực & 1 & Điểm đánh giá thang $5$ (thiếu tại \texttt{id = 95}) \\
+    \texttt{image\_url} & Chuỗi URL & 6 & Liên kết ảnh minh họa tham khảo \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+Kết quả khám phá dữ liệu (EDA) cho thấy phân bố vùng miền khá đồng đều từ 30 điểm (Bắc Trung Bộ) đến 70 điểm (Trung du và miền núi phía Bắc); điểm \texttt{rating} trên 314 bản ghi hợp lệ dao động từ $3{,}0$ đến $5{,}0$ với trung bình $4{,}33$ ($\sigma = 0{,}42$) và trung vị $4{,}40$ (\cref{fig:eda_region_rating}). Độ dài trường \texttt{description} có trung bình $37{,}16$ từ ($167{,}12$ ký tự), dao động từ $8$ đến $117$ từ; các từ khóa xuất hiện nhiều nhất gồm \textit{tham quan}, \textit{chụp ảnh}, \textit{văn hóa}, \textit{lịch sử} và \textit{thiên nhiên} (\cref{fig:eda_desc_keywords}).
+
+\insertfigure[width=0.95\linewidth]{figures/chapter1/eda_region_rating.png}{Phân bố điểm du lịch theo 6 vùng địa lý và phân phối điểm đánh giá Rating}{fig:eda_region_rating}
+
+\insertfigure[width=0.95\linewidth]{figures/chapter1/eda_desc_keywords.png}{Phân phối độ dài mô tả theo số từ và Top 15 từ khóa xuất hiện nhiều nhất}{fig:eda_desc_keywords}
+
+\section{Đối tượng, phạm vi và phương pháp tiếp cận}
+\label{sec:phamvi_phuongphap}
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Đối tượng nghiên cứu:} Dữ liệu mô tả văn bản tiếng Việt, từ khóa, điểm đánh giá của 315 điểm du lịch Việt Nam và các thuật toán phân cụm không giám sát.
+    \item \textbf{Phạm vi nghiên cứu:} Thử nghiệm, đánh giá mô hình trên tập dữ liệu tĩnh 315 điểm đến; triển khai giao diện demo trên nền tảng Streamlit cục bộ và cấu hình đưa lên dịch vụ đám mây miễn phí (Render).
+    \item \textbf{Phương pháp tiếp cận:} Triển khai cuốn chiếu theo 5 giai đoạn từ nghiên cứu lý thuyết phân cụm và NLP tiếng Việt đến thực nghiệm so sánh định lượng trên cùng không gian đặc trưng chuẩn hóa.
+\end{itemize}
+
+\section{Cấu trúc của báo cáo}
+\label{sec:cautruc}
+
+Nội dung báo cáo được tổ chức thành 5 chương và 3 phụ lục:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{\cref{chap:tongquan} -- Tổng quan về đề tài:} Trình bày bối cảnh, lý do, mục tiêu, khảo sát dữ liệu gốc và phạm vi nghiên cứu.
+    \item \textbf{\cref{chap:cossolythuyet} -- Cơ sở lý thuyết và công nghệ:} Hệ thống hóa lý thuyết biểu diễn văn bản TF-IDF, SVD/PCA, bốn thuật toán phân cụm, các chỉ số đánh giá nội tại và công nghệ sử dụng.
+    \item \textbf{\cref{chap:thietke} -- Phân tích và thiết kế hệ thống:} Mô tả kiến trúc pipeline, thiết kế tiền xử lý, cân bằng không gian đặc trưng và giao diện ứng dụng web.
+    \item \textbf{\cref{chap:trienkhai} -- Triển khai và thực nghiệm:} Trình bày kết quả tìm số cụm $k$, so sánh 4 thuật toán, phân tích đặt tên 6 cụm và kiểm thử ứng dụng Streamlit.
+    \item \textbf{\cref{chap:ketluan} -- Đánh giá và kết luận:} Tổng kết kết quả, phân tích ưu/hạn chế và đề xuất hướng phát triển.
+\end{itemize}

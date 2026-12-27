@@ -1,0 +1,98 @@
+% ==============================================================================
+% CHƯƠNG 2: CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ
+% ==============================================================================
+
+\chapter{CƠ SỞ LÝ THUYẾT VÀ CÔNG NGHỆ}
+\label{chap:cossolythuyet}
+
+\section{Bài toán phân cụm trong Học không giám sát}
+\label{sec:baichon_clustering}
+
+Cho tập dữ liệu gồm $N$ điểm dữ liệu không có nhãn $\mathcal{D} = \{\vect{x}_1, \vect{x}_2, \dots, \vect{x}_N\}$, với mỗi phần tử được biểu diễn bởi vector đặc trưng $\vect{x}_i \in \R^d$. Mục tiêu của bài toán phân cụm (Clustering) là phân chia $\mathcal{D}$ thành $K$ nhóm (cụm) $\{C_1, C_2, \dots, C_K\}$ sao cho các phần tử trong cùng một cụm có độ tương đồng cao (khoảng cách nhỏ), còn các phần tử thuộc các cụm khác nhau có độ tương đồng thấp (khoảng cách lớn) \cite{bishop2006pattern}.
+
+\section{Biểu diễn văn bản và giảm chiều dữ liệu}
+\label{sec:nlp_svd}
+
+\subsection{Tách từ tiếng Việt và mô hình TF-IDF}
+Khác với tiếng Anh, một từ tiếng Việt có thể gồm nhiều âm tiết nối với nhau bằng khoảng trắng (ví dụ: \textit{du lịch}, \textit{di tích}, \textit{chụp ảnh}). Do đó bước tách từ (word segmentation) đóng vai trò tiên quyết để gom các âm tiết thành đơn vị từ ghép có nghĩa trước khi tính trọng số.
+
+Với mỗi từ (hoặc cụm $n$-gram) $t$ trong văn bản $d$ thuộc tập $N$ văn bản, trọng số TF-IDF được xác định như sau:
+\begin{equation}
+    \text{TF-IDF}(t, d) = \text{TF}(t, d) \times \log\left(\frac{1 + N}{1 + \text{DF}(t)}\right) + 1
+    \label{eq:tfidf}
+\end{equation}
+trong đó $\text{TF}(t, d)$ là tần suất xuất hiện của $t$ trong $d$ và $\text{DF}(t)$ là số văn bản có chứa $t$.
+
+\subsection{Giảm chiều dữ liệu với TruncatedSVD (LSA) và PCA}
+Ma trận TF-IDF thường có số chiều lớn và rất thưa (sparse), dễ gây hiện tượng ``lời nguyền số chiều'' khi tính khoảng cách Euclidean. Phân tích ngữ nghĩa ẩn (LSA) sử dụng phép phân rã giá trị kỳ dị rút gọn (\texttt{TruncatedSVD}) để xấp xỉ ma trận $X_{\text{tfidf}} \in \R^{N \times V}$ về không gian $m \ll V$ chiều \cite{deerwester1990indexing}:
+\begin{equation}
+    X_{\text{tfidf}} \approx U_m \Sigma_m V_m^T, \qquad Z_{\text{LSA}} = U_m \Sigma_m \in \R^{N \times m}
+    \label{eq:svd}
+\end{equation}
+
+Bên cạnh đó, phép Phân tích thành phần chính (PCA) được sử dụng để chiếu dữ liệu đa chiều xuống mặt phẳng 2D phục vụ trực quan hóa ranh giới các cụm.
+
+\subsection{Chuẩn hóa thang đo và chuẩn hóa vector $L_2$}
+Các đặc trưng số (như \texttt{rating}) được đưa về cùng thang đo trung bình $0$, phương sai $1$ bằng \texttt{StandardScaler}: $z = (x - \mu)/\sigma$. Sau khi ghép đặc trưng văn bản và điểm đánh giá, việc chuẩn hóa từng vector mẫu theo chuẩn $L_2$ ($\tilde{\vect{x}}_i = \vect{x}_i / \|\vect{x}_i\|_2$) giúp khoảng cách Euclidean bình phương tỷ lệ thuận với khoảng cách Cosine:
+\begin{equation}
+    \|\tilde{\vect{x}}_i - \tilde{\vect{x}}_j\|_2^2 = 2\left(1 - \cos(\vect{x}_i, \vect{x}_j)\right)
+    \label{eq:l2_cosine}
+\end{equation}
+
+\section{Các thuật toán phân cụm thử nghiệm}
+\label{sec:clustering_algos}
+
+\subsection{K-Means Clustering}
+Thuật toán K-Means \cite{macqueen1967kmeans} tìm cách phân hoạch tập dữ liệu thành $K$ cụm rời nhau nhằm tối thiểu hóa tổng bình phương khoảng cách nội cụm (Inertia / WCSS):
+\begin{equation}
+    J = \sum_{k=1}^{K} \sum_{\vect{x}_i \in C_k} \|\vect{x}_i - \vect{\mu}_k\|_2^2
+    \label{eq:kmeans_obj}
+\end{equation}
+trong đó $\vect{\mu}_k = \frac{1}{|C_k|} \sum_{\vect{x}_i \in C_k} \vect{x}_i$ là tâm cụm thứ $k$. Thuật toán lặp luân phiên hai bước: gán mỗi điểm vào tâm gần nhất và cập nhật lại tọa độ tâm cho đến khi hội tụ.
+
+\subsection{Agglomerative Clustering (Phân cụm phân cấp)}
+Đây là thuật toán phân cụm phân cấp theo chiến lược từ dưới lên (bottom-up): ban đầu coi mỗi điểm là một cụm riêng lẻ, sau đó gộp dần hai cụm gần nhau nhất tạo thành cấu trúc cây (Dendrogram). Với tiêu chuẩn liên kết \textbf{Ward} \cite{ward1963hierarchical}, ở mỗi bước cặp cụm $(C_a, C_b)$ được chọn để gộp sao cho mức tăng tổng phương sai nội cụm là nhỏ nhất:
+\begin{equation}
+    \Delta(C_a, C_b) = \frac{|C_a|\cdot|C_b|}{|C_a| + |C_b|} \|\vect{\mu}_a - \vect{\mu}_b\|_2^2
+    \label{eq:ward}
+\end{equation}
+
+\subsection{Gaussian Mixture Models (GMM)}
+Khác với phân cụm cứng của K-Means, GMM mô hình hóa phân phối dữ liệu như tổ hợp tuyến tính của $K$ phân phối chuẩn đa biến \cite{bishop2006pattern}:
+\begin{equation}
+    p(\vect{x}) = \sum_{k=1}^{K} \pi_k \, \mathcal{N}(\vect{x} \mid \vect{\mu}_k, \mat{\Sigma}_k), \qquad \sum_{k=1}^{K} \pi_k = 1
+    \label{eq:gmm}
+\end{equation}
+Các tham số $\{\pi_k, \vect{\mu}_k, \mat{\Sigma}_k\}$ được ước lượng bằng thuật toán Kỳ vọng -- Tối đa hóa (EM), cho phép tính xác suất hậu nghiệm $p(z_i = k \mid \vect{x}_i)$ để phân cụm mềm.
+
+\subsection{DBSCAN}
+DBSCAN (Density-Based Spatial Clustering of Applications with Noise) \cite{ester1996dbscan} phát hiện cụm dựa trên vùng có mật độ cao thông qua hai tham số: bán kính lân cận $\varepsilon$ (\texttt{eps}) và số điểm tối thiểu \texttt{min\_samples}. Thuật toán phân chia điểm dữ liệu thành điểm lõi (core point), điểm biên (border point) và tự động gắn nhãn điểm nhiễu/ngoại lai ($-1$) mà không cần chỉ định trước số cụm $K$.
+
+\section{Các phương pháp và chỉ số đánh giá nội tại}
+\label{sec:eval_metrics}
+
+Do bài toán không có nhãn thật (ground-truth labels), chất lượng phân cụm được đánh giá thông qua các chỉ số nội tại (Internal Validation Metrics):
+
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Phương pháp Elbow:} Quan sát biểu đồ biến thiên Inertia theo $k$ để tìm ``điểm khuỷu tay'' nơi tốc độ giảm sai số chậm lại rõ rệt.
+    \item \textbf{Silhouette Score} \cite{rousseeuw1987silhouettes}: Đo mức độ gắn kết nội cụm và tách biệt liên cụm, nằm trong $[-1, 1]$ (\textbf{càng gần $1$ càng tốt}):
+    \begin{equation}
+        s(i) = \frac{b(i) - a(i)}{\max\{a(i), b(i)\}}
+        \label{eq:silhouette}
+    \end{equation}
+    với $a(i)$ là khoảng cách trung bình từ điểm $i$ tới các điểm cùng cụm và $b(i)$ là khoảng cách trung bình nhỏ nhất tới một cụm khác.
+    \item \textbf{Davies-Bouldin Index (DB)} \cite{davies1979cluster}: Đo tỷ lệ trung bình giữa độ phân tán nội cụm và khoảng cách giữa các tâm cụm (\textbf{càng nhỏ càng tốt}).
+    \item \textbf{Calinski-Harabasz Index (CH)} \cite{calinski1974dendrite}: Tỷ số giữa phương sai phân tán liên cụm và phương sai nội cụm (\textbf{càng lớn càng tốt}).
+\end{itemize}
+
+\section{Các công nghệ và thư viện sử dụng}
+\label{sec:congnghe}
+
+Hệ thống được phát triển hoàn toàn bằng ngôn ngữ Python 3.11 với các thư viện mã nguồn mở tiêu chuẩn:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{pandas \& numpy:} Đọc, thống kê, xử lý dữ liệu bảng và tính toán đại số ma trận.
+    \item \textbf{underthesea:} Thư viện NLP tiếng Việt thực hiện tách từ ghép chuẩn xác \cite{underthesea_nlp}.
+    \item \textbf{scikit-learn \& scipy:} Triển khai \texttt{TfidfVectorizer}, \texttt{TruncatedSVD}, \texttt{StandardScaler}, \texttt{PCA}, các thuật toán phân cụm, vẽ Dendrogram và các chỉ số đánh giá \cite{pedregosa2011scikit}.
+    \item \textbf{matplotlib, seaborn \& altair:} Trực quan hóa dữ liệu tĩnh độ phân giải cao và biểu đồ tương tác.
+    \item \textbf{streamlit \& joblib:} Đóng gói mô hình và xây dựng ứng dụng web demo tương tác thời gian thực \cite{streamlit_framework}.
+\end{itemize}

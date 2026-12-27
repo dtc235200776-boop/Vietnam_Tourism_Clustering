@@ -1,0 +1,61 @@
+% ==============================================================================
+% CHƯƠNG 3: PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG
+% ==============================================================================
+
+\chapter{PHÂN TÍCH VÀ THIẾT KẾ HỆ THỐNG}
+\label{chap:thietke}
+
+\section{Phân tích yêu cầu bài toán}
+\label{sec:yeucau}
+
+Hệ thống phân cụm điểm du lịch Việt Nam được thiết kế nhằm đáp ứng đồng bộ hai nhóm yêu cầu:
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Yêu cầu chức năng:}
+    \begin{itemize}
+        \item Tự động làm sạch dữ liệu khuyết, chuẩn hóa văn bản tiếng Việt và trích xuất đặc trưng kết hợp giữa ngữ nghĩa mô tả và điểm đánh giá.
+        \item Cho phép huấn luyện, so sánh nhiều thuật toán phân cụm và trực quan hóa bản đồ phân bố các cụm theo vùng miền.
+        \item Cung cấp giao diện web cho phép tra cứu điểm du lịch theo cụm/tỉnh/rating và dự đoán cụm phù hợp cho một địa điểm mới kèm danh sách địa điểm tương đồng nhất.
+    \end{itemize}
+    \item \textbf{Yêu cầu phi chức năng:}
+    \begin{itemize}
+        \item Toàn bộ pipeline tiền xử lý và mô hình phải được tuần tự hóa (\texttt{.pkl}) để bảo đảm tính nhất quán giữa lúc huấn luyện và khi suy luận trên web.
+        \item Giao diện web phản hồi nhanh dưới $1\text{ giây}$ cho mỗi lượt dự đoán mới, dễ dàng triển khai miễn phí trên dịch vụ đám mây (Render).
+    \end{itemize}
+\end{enumerate}
+
+\section{Kiến trúc tổng thể hệ thống}
+\label{sec:kientruc_hethong}
+
+Hệ thống được thiết kế theo kiến trúc pipeline 5 bước liên hoàn, tách bạch rõ ràng giữa phần xử lý ngoại tuyến (trên Jupyter Notebook) và phần suy luận trực tuyến (trên ứng dụng Streamlit) như minh họa ở \cref{fig:pipeline}.
+
+\insertfigure[width=0.96\linewidth]{figures/chapter3/ai_pipeline.png}{Kiến trúc pipeline tổng thể của hệ thống phân cụm điểm du lịch Việt Nam}{fig:pipeline}
+
+Luồng dữ liệu xuyên suốt \cref{fig:pipeline} gồm năm giai đoạn:
+\begin{enumerate}[label=\arabic*.]
+    \item \textbf{Thu thập và kiểm tra dữ liệu thô:} Đọc tệp \texttt{places.csv} (315 dòng, 9 cột), phát hiện 1 giá trị khuyết tại cột \texttt{rating} (\texttt{id = 95}, \textit{Đỉnh Cu Vơ}) và 100 bản ghi trống ở cột \texttt{keywords}.
+    \item \textbf{Tiền xử lý dữ liệu đa dạng thức:} Điền khuyết \texttt{rating} bằng giá trị trung vị ($4{,}40$); ghép \texttt{description} và \texttt{keywords}; chuyển chữ thường, loại bỏ dấu câu và chữ số; tách từ tiếng Việt bằng \texttt{underthesea}; loại bỏ 28 từ dừng tiếng Việt (\textit{của}, \textit{và}, \textit{địa\_điểm}, \textit{du\_lịch}, \textit{nổi\_tiếng}...).
+    \item \textbf{Trích xuất và cân bằng đặc trưng:} Vector hóa văn bản với \texttt{TfidfVectorizer} (\texttt{ngram\_range=(1, 2)}, \texttt{min\_df=2}, \texttt{max\_features=500}), giảm chiều bằng \texttt{TruncatedSVD(n\_components=30)}, chuẩn hóa \texttt{rating} bằng \texttt{StandardScaler} nhân trọng số $0{,}5$ để tạo ma trận $X_{\text{raw}} \in \R^{315 \times 31}$, sau đó chuẩn hóa $L_2$ từng hàng tạo ma trận $X_{L_2}$.
+    \item \textbf{Huấn luyện và đánh giá mô hình:} Tìm $k$ tối ưu và đối chiếu K-Means, Agglomerative Clustering, GMM, DBSCAN. Lưu toàn bộ các bộ biến đổi và mô hình tốt nhất vào thư mục \texttt{models/}.
+    \item \textbf{Phân tích hồ sơ cụm và ứng dụng Demo:} Đặt tên ngữ nghĩa cho 6 cụm và nạp vào ứng dụng \texttt{app.py} phục vụ người dùng cuối.
+\end{enumerate}
+
+\section{Thiết kế xử lý mất cân bằng phương sai đặc trưng}
+\label{sec:thietke_canbang}
+
+Một điểm thiết kế kỹ thuật quan trọng phát hiện trong quá trình thử nghiệm là sự chênh lệch thang phương sai giữa nhóm đặc trưng văn bản và biến số \texttt{rating} trên ma trận $X_{\text{raw}}$:
+\begin{itemize}[leftmargin=1.5cm]
+    \item Tổng phương sai của 30 chiều SVD văn bản là $\sum_{j=1}^{30} \text{Var}(z_j) = 0{,}3719$.
+    \item Phương sai riêng của cột \texttt{rating} chuẩn hóa nhân trọng số $0{,}5$ là $0{,}2500$, tức chiếm tới \textbf{40{,}2\% tổng phương sai toàn ma trận} ($0{,}2500 / 0{,}6219$).
+\end{itemize}
+
+Nếu phân cụm trực tiếp trên $X_{\text{raw}}$, các thuật toán dựa trên khoảng cách Euclidean có xu hướng chia đôi tập dữ liệu ở $k=2$ thuần túy theo ngưỡng \texttt{rating} cao/thấp thay vì theo chủ đề du lịch. Việc áp dụng \textbf{chuẩn hóa vector theo chuẩn $L_2$} (tương đương phép đo tương đồng Cosine) giúp đưa các vector về mặt cầu đơn vị, cân bằng đóng góp giữa ngữ nghĩa văn bản và mức độ đánh giá, từ đó phân tách rõ các nhóm loại hình du lịch đặc trưng.
+
+\section{Thiết kế giao diện ứng dụng Demo Web}
+\label{sec:thietke_ui}
+
+Ứng dụng web trong tệp \texttt{app.py} được thiết kế bằng Streamlit với bố cục gồm thanh bên (Sidebar) hiển thị thông tin đề tài/tham số mô hình và ba thẻ (Tabs) chức năng chính:
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Tab Tổng quan \& So sánh mô hình:} Trình bày 4 chỉ số KPI, biểu đồ phân bố PCA 2D tương tác (\texttt{Altair} hỗ trợ hover xem chi tiết từng điểm), bảng so sánh 4 thuật toán và bảng hồ sơ 6 cụm.
+    \item \textbf{Tab Tra cứu \& Khám phá cụm:} Cung cấp bộ lọc đa điều kiện (Cụm, Vùng địa lý, Tỉnh/Thành phố, Rating tối thiểu, từ khóa tìm kiếm) cùng bảng và thẻ chi tiết địa điểm.
+    \item \textbf{Tab Dự đoán cụm điểm mới:} Gồm 4 kịch bản mẫu điền nhanh một chạm và biểu mẫu nhập liệu tự do (tên, mô tả, từ khóa, rating). Hệ thống thực thi đúng pipeline suy luận, hiển thị cụm dự đoán, bảng khoảng cách tới 6 tâm cụm, vị trí điểm mới chiếu lên bản đồ PCA 2D và Top 5 điểm du lịch tương đồng nhất theo Cosine Similarity.
+\end{enumerate}

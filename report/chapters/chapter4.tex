@@ -1,0 +1,141 @@
+% ==============================================================================
+% CHƯƠNG 4: TRIỂN KHAI VÀ THỰC NGHIỆM
+% ==============================================================================
+
+\chapter{TRIỂN KHAI VÀ THỰC NGHIỆM}
+\label{chap:trienkhai}
+
+\section{Môi trường thực nghiệm và dữ liệu đầu vào}
+\label{sec:moitruong}
+
+Quá trình tiền xử lý, huấn luyện mô hình và xây dựng ứng dụng được triển khai trên môi trường đồng nhất:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{Môi trường phần mềm:} Hệ điều hành Windows 11 64-bit, Conda environment \texttt{tourism} với Python 3.11.18, \texttt{scikit-learn 1.9.1}, \texttt{pandas 3.1.2}, \texttt{numpy 2.4.6}, \texttt{scipy 1.17.1}, \texttt{underthesea 9.5.0}, \texttt{streamlit 1.68.0}, \texttt{altair 6.4.0} và \texttt{joblib 1.6.0}.
+    \item \textbf{Không gian đặc trưng sau tiền xử lý:} Từ 315 điểm du lịch ban đầu, bước \texttt{TfidfVectorizer} trích xuất 500 từ/cụm từ ($1$--$2$ gram); phép giảm chiều \texttt{TruncatedSVD(n\_components=30)} giữ lại \textbf{39{,}24\%} tổng phương sai thông tin văn bản. Kết hợp với cột \texttt{rating} đã điền khuyết (trung vị $4{,}40$) và chuẩn hóa, thu được ma trận đầu vào $(315, 31)$ hoàn chỉnh không chứa giá trị thiếu.
+\end{itemize}
+
+\section{Xác định số cụm tối ưu bằng Elbow và Silhouette}
+\label{sec:chon_k}
+
+Để lựa chọn số cụm $k$ phù hợp, thực nghiệm khảo sát $k \in \{2, 3, \dots, 10\}$ trên cả K-Means, Agglomerative Clustering và GMM (\cref{tab:k_selection} và \cref{fig:elbow_silhouette}).
+
+\begin{table}[htbp]
+\centering
+\caption{Biến thiên các chỉ số đánh giá theo số cụm $k$ trên không gian $X_{L_2}$}
+\label{tab:k_selection}
+\begin{tabular}{c c c c c c c}
+    \toprule
+    \textbf{$k$} & \textbf{Inertia ($X_{\text{raw}}$)} & \textbf{Inertia ($X_{L_2}$)} & \textbf{Sil (K-Means)} & \textbf{DB (K-Means)} & \textbf{CH (K-Means)} & \textbf{Sil (GMM)} \\
+    \midrule
+    2  & 142,20 & 226,36 & 0,1978 & 1,6880 & 81,92 & 0,0623 \\
+    3  & 125,94 & 212,94 & 0,1354 & 2,9507 & 53,24 & 0,0449 \\
+    4  & 120,07 & 202,40 & 0,1182 & 2,7376 & 42,62 & 0,0668 \\
+    5  & 114,58 & 192,43 & 0,1322 & 2,4772 & 37,53 & 0,0876 \\
+    \textbf{6} & \textbf{109,97} & \textbf{184,46} & \textbf{0,1465} & \textbf{2,3647} & \textbf{33,89} & \textbf{0,1355} \\
+    7  & 105,71 & 178,40 & 0,1507 & 2,3206 & 30,85 & 0,1476 \\
+    8  & 102,69 & 174,07 & 0,1526 & 2,2769 & 28,10 & 0,1479 \\
+    9  & 100,46 & 169,68 & 0,1568 & 2,2113 & 26,13 & 0,1529 \\
+    10 &  98,23 & 166,11 & 0,1610 & 2,1161 & 24,38 & 0,1586 \\
+    \bottomrule
+\end{tabular}
+\end{table}
+
+\insertfigure[width=0.96\linewidth]{figures/chapter4/elbow_silhouette.png}{Biểu đồ Elbow Method và biến thiên Silhouette Score theo số cụm $k$}{fig:elbow_silhouette}
+
+Từ kết quả ở \cref{tab:k_selection} và \cref{fig:elbow_silhouette}, tại $k=2$ tuy Silhouette cao nhất nhưng thực chất chỉ tách thô theo rating cao/thấp. Trong vùng phân nhóm đa dạng từ $k \ge 3$, giá trị \textbf{$k = 6$} tạo điểm chuyển pha rõ rệt nhất: Silhouette của K-Means tăng từ $0{,}1322$ ($k=5$) lên $0{,}1465$ ($k=6$), đồng thời của GMM nhảy vọt từ $0{,}0876$ lên $0{,}1355$ và Agglomerative đạt đỉnh cục bộ $0{,}1245$ (trong khoảng $k \in [3, 8]$). Từ $k=6$ sang $k=7$, tốc độ tăng Silhouette chậm lại rõ rệt (chỉ $+0{,}0042$) trong khi chỉ số Calinski-Harabasz tiếp tục giảm. Vì vậy, \textbf{$k = 6$} được chọn làm số cụm tối ưu.
+
+\section{Thực nghiệm tinh chỉnh và so sánh 4 thuật toán}
+\label{sec:so_sanh_thuat_toan}
+
+Với $k = 6$ trên không gian $X_{L_2}$, bốn thuật toán được huấn luyện và tinh chỉnh tham số:
+\begin{itemize}[leftmargin=1.5cm]
+    \item \textbf{K-Means:} Cấu hình \texttt{n\_clusters=6}, \texttt{n\_init=20}, \texttt{random\_state=42}.
+    \item \textbf{Agglomerative Clustering:} Sử dụng liên kết \texttt{ward}. Biểu đồ cây Dendrogram (\cref{fig:dendrogram}) với 30 nhánh cuối cho thấy ngưỡng cắt $d = 3{,}51$ chia tập dữ liệu thành 6 nhánh chính rõ nét.
+    \item \textbf{GMM:} Thử nghiệm bốn dạng ma trận hiệp phương sai (\texttt{full}, \texttt{tied}, \texttt{spherical}, \texttt{diag}). Dạng \texttt{full} đạt hiệu năng tốt nhất (Silhouette = $0{,}1355$, CH = $28{,}40$) so với \texttt{tied} ($0{,}1296$), \texttt{spherical} ($0{,}0891$) và \texttt{diag} ($0{,}0703$), với độ tin cậy gán cụm trung bình $99{,}99\%$.
+    \item \textbf{DBSCAN:} Dựa trên đồ thị khoảng cách $4$-láng giềng gần nhất (\cref{fig:dbscan_kdist}) và khảo sát lưới $\varepsilon \in [0{,}60, 0{,}85]$, \texttt{min\_samples} $\in \{3, 4, 5\}$, chọn cấu hình cân bằng \texttt{eps=0.7}, \texttt{min\_samples=3} cho 17 cụm mật độ nhỏ và 93 điểm ngoại lai ($29{,}5\%$).
+\end{itemize}
+
+\inserttwofigures{figures/chapter4/dendrogram.png}{Dendrogram Agglomerative (Ward)}{fig:dendrogram}{figures/chapter4/dbscan_kdistance.png}{Đồ thị k-distance chọn eps cho DBSCAN}{fig:dbscan_kdist}{Trực quan hóa cấu trúc phân cấp và mật độ cho Agglomerative và DBSCAN}{fig:agg_dbscan}
+
+Bảng đối chiếu định lượng giữa bốn thuật toán được tổng hợp tại \cref{tab:algo_comparison} và trực quan hóa qua \cref{fig:algo_bar}, \cref{fig:pca_4_algo}.
+
+\begin{table}[htbp]
+\centering
+\caption{Bảng so sánh hiệu năng định lượng giữa 4 thuật toán phân cụm trên $X_{L_2}$}
+\label{tab:algo_comparison}
+\begin{tabularx}{\textwidth}{l c c c c c X}
+    \toprule
+    \textbf{Thuật toán} & \textbf{Cụm} & \textbf{Nhiễu} & \textbf{Sil ($\uparrow$)} & \textbf{DB ($\downarrow$)} & \textbf{CH ($\uparrow$)} & \textbf{Đánh giá} \\
+    \midrule
+    \textbf{K-Means ($k=6$)} & \textbf{6} & \textbf{0} & \textbf{0,1465} & \textbf{2,3647} & \textbf{33,89} & \textbf{Tốt nhất toàn diện} \\
+    GMM (\texttt{full}, $k=6$) & 6 & 0 & 0,1355 & 2,5954 & 28,40 & Phân cụm mềm tốt \\
+    Agglomerative ($k=6$) & 6 & 0 & 0,1245 & 2,6158 & 27,69 & Cây phân cấp rõ ràng \\
+    DBSCAN ($\varepsilon=0{,}7, ms=3$) & 17 & 93 & 0,0392 & 1,5683 & 7,44 & Tính trên 222 điểm non-noise \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\insertfigure[width=0.96\linewidth]{figures/chapter4/algo_comparison_bar.png}{So sánh ba chỉ số đánh giá nội tại giữa 4 thuật toán}{fig:algo_bar}
+
+\insertfigure[width=0.92\linewidth]{figures/chapter4/pca_4_algorithms.png}{Phân bố kết quả phân cụm của 4 thuật toán trên không gian chiếu PCA 2D (giữ lại 33,21\% phương sai)}{fig:pca_4_algo}
+
+\cref{tab:algo_comparison} cho thấy \textbf{K-Means ($k=6$)} vượt trội nhất trên cả Silhouette ($0{,}1465$), Calinski-Harabasz ($33{,}89$) lẫn Davies-Bouldin trong nhóm phân hoạch đủ 315 điểm ($2{,}3647$). Phân bố hệ số Silhouette từng mẫu ở \cref{fig:km_silhouette} cho thấy tất cả 6 cụm đều có phần lớn mẫu mang giá trị dương và độ rộng đồng đều. Trong khi đó, DBSCAN gặp khó khăn do không gian 31 chiều văn bản thưa làm mật độ không đồng nhất, dẫn đến tách thành 17 cụm nhỏ hoặc gán gần $30\%$ dữ liệu là nhiễu.
+
+\insertfigure[width=0.82\linewidth]{figures/chapter4/kmeans_silhouette_samples.png}{Biểu đồ phân bố giá trị Silhouette trên từng cụm của K-Means ($k=6$)}{fig:km_silhouette}
+
+\section{Phân tích ngữ nghĩa và đặt tên 6 cụm du lịch}
+\label{sec:phantich_cum}
+
+Dựa trên kết quả của mô hình tối ưu K-Means ($k=6$), đề tài trích xuất 10 từ khóa TF-IDF có trọng số trung bình cao nhất, thống kê điểm \texttt{rating} và phân bố vùng địa lý để định danh 6 cụm như ở \cref{tab:cluster_profiles} và minh họa tại \cref{fig:cluster_pca_centers}, \cref{fig:rating_region_heatmap}, \cref{fig:cluster_tfidf}.
+
+\begin{table}[htbp]
+\centering
+\caption{Hồ sơ đặc trưng và tên gọi ý nghĩa của 6 cụm điểm du lịch (K-Means, $k=6$)}
+\label{tab:cluster_profiles}
+\begin{tabularx}{\textwidth}{c >{\raggedright\arraybackslash}p{3.6cm} c c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.3cm}}
+    \toprule
+    \textbf{Cụm} & \textbf{Tên nhóm cụm} & \textbf{SL (\%)} & \textbf{Rat. TB} & \textbf{Từ khóa TF-IDF nổi bật} & \textbf{Địa điểm tiêu biểu} \\
+    \midrule
+    0 & Tham quan -- Check-in \& Trải nghiệm đa dạng & 53 (16,8\%) & 4,51 & \textit{chụp ảnh}, \textit{tham\_quan}, \textit{rừng}, \textit{di\_tích}, \textit{suối} & Tháp Bà Ponagar, VinWonders Nha Trang, Suối Ba Hồ \\
+    \midrule
+    1 & Du lịch Tâm linh \& Kiến trúc Chùa & 20 (6,3\%) & 4,49 & \textit{chùa}, \textit{ngôi chùa}, \textit{kiến\_trúc}, \textit{thanh\_tịnh} & Chùa Láng Cát, Thiền Viện Trúc Lâm, Chùa Thiên Mụ \\
+    \midrule
+    2 & Văn hóa -- Lịch sử \& Chợ địa phương & 66 (21,0\%) & 4,33 & \textit{lịch\_sử}, \textit{di\_tích}, \textit{văn\_hóa}, \textit{chợ}, \textit{hồ} & Mộ chị Sứ, Cố đô Hoa Lư, Chợ phiên Bắc Hà \\
+    \midrule
+    3 & Thiên nhiên -- Khám phá tiềm năng (Rating TB) & 74 (23,5\%) & 3,71 & \textit{thiên\_nhiên}, \textit{khám\_phá}, \textit{lịch\_sử}, \textit{biển} & Bãi biển An Bàng, Đỉnh Quế, Đèo Vi O Lắc \\
+    \midrule
+    4 & Di sản \& Danh thắng Nổi bật (Rating cao) & 83 (26,3\%) & 4,70 & \textit{đẹp}, \textit{nổi\_bật}, \textit{thiên\_nhiên}, \textit{văn\_hóa}, \textit{núi} & Vịnh Hạ Long, Phố cổ Hội An, Thánh địa Mỹ Sơn \\
+    \midrule
+    5 & Biển đảo \& Nghỉ dưỡng & 19 (6,0\%) & 4,45 & \textit{biển}, \textit{bãi biển}, \textit{cát trắng}, \textit{đảo}, \textit{nghỉ dưỡng} & Bãi Dài Cam Ranh, Đảo Phú Quốc, Biển Mũi Nai \\
+    \bottomrule
+\end{tabularx}
+\end{table}
+
+\insertfigure[width=0.90\linewidth]{figures/chapter4/cluster_profile_pca_centers.png}{Bản đồ phân bố 6 cụm điểm du lịch kèm tọa độ tâm cụm trên PCA 2D}{fig:cluster_pca_centers}
+
+\insertfigure[width=0.96\linewidth]{figures/chapter4/cluster_rating_region_heatmap.png}{Phân phối điểm Rating theo cụm và Heatmap phân bố cụm theo 6 vùng địa lý}{fig:rating_region_heatmap}
+
+\insertfigure[width=0.96\linewidth]{figures/chapter4/cluster_top_tfidf.png}{Top 8 từ khóa TF-IDF đại diện cho mỗi cụm trong mô hình K-Means}{fig:cluster_tfidf}
+
+Nhìn từ \cref{fig:rating_region_heatmap}, các cụm phản ánh rõ nét quy luật địa lý và chất lượng trải nghiệm: Cụm 1 (\textit{Tâm linh \& Chùa}) tập trung đậm đặc nhất tại Đồng bằng sông Cửu Long ($9/20$ điểm) và Đồng bằng sông Hồng ($5/20$ điểm); Cụm 5 (\textit{Biển đảo \& Nghỉ dưỡng}) tập trung chủ yếu ở Duyên hải Nam Trung Bộ -- Tây Nguyên ($10/19$ điểm) và Đồng bằng sông Cửu Long ($5/19$ điểm); Cụm 4 quy tụ các danh thắng có điểm đánh giá cao nhất ($4{,}4$--$5{,}0$), trong khi Cụm 3 nhóm các điểm đến tiềm năng có điểm đánh giá thấp hơn ($3{,}0$--$4{,}1$, trung bình $3{,}71$).
+
+\section{Kiểm thử ứng dụng Demo Streamlit và triển khai Web}
+\label{sec:kiemthu_app}
+
+Ứng dụng web \texttt{app.py} được kiểm thử khởi chạy ổn định tại địa chỉ \texttt{http://localhost:8501} và bổ sung bộ cấu hình triển khai công khai miễn phí lên nền tảng Render (\texttt{render.yaml}, \texttt{.python-version}, \texttt{.streamlit/config.toml}). Kết quả kiểm thử chức năng dự đoán cụm cho 4 điểm đến mới giả lập được ghi nhận ở \cref{tab:app_test}.
+
+\begin{table}[htbp]
+\centering
+\caption{Kết quả kiểm thử dự đoán cụm cho địa điểm mới trên ứng dụng Streamlit}
+\label{tab:app_test}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}p{3.0cm} >{\raggedright\arraybackslash}p{2.8cm} c >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{3.2cm}}
+    \toprule
+    \textbf{Tên thử nghiệm} & \textbf{Từ khóa nhập} & \textbf{Rating} & \textbf{Cụm dự đoán} & \textbf{Top 1 điểm tương đồng} \\
+    \midrule
+    Bãi biển Kỳ Co & biển, cát trắng, nghỉ dưỡng & 4,7 & Cụm 5: Biển đảo nghỉ dưỡng & Bãi Biển Mỹ Khê \\
+    Chùa Bái Đính & chùa, phật giáo, tâm linh & 4,6 & Cụm 1: Tâm linh \& Chùa & Chùa Tuyên Linh \\
+    Chợ nổi Cái Răng & chợ, ăn uống, văn hóa, lịch sử & 4,3 & Cụm 2: Văn hóa \& Chợ phiên & Biển Hồ \\
+    Đèo Hải Vân & núi, đèo, thiên nhiên, khám phá & 3,9 & Cụm 3: Khám phá tiềm năng & Đèo Vi O Lắc \\
+    \bottomrule
+\end{tabularx}
+\end{table}

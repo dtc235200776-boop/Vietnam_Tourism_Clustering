@@ -1,0 +1,49 @@
+% ==============================================================================
+% CHƯƠNG 5: ĐÁNH GIÁ VÀ KẾT LUẬN
+% ==============================================================================
+
+\chapter{ĐÁNH GIÁ VÀ KẾT LUẬN}
+\label{chap:ketluan}
+
+\section{Các kết quả đạt được}
+\label{sec:ketqua_datduoc}
+
+Sau quá trình nghiên cứu và triển khai cuốn chiếu qua 5 giai đoạn, đề tài \textbf{``\reporttitle''} đã hoàn thành toàn bộ các mục tiêu đề ra:
+\begin{enumerate}[label=\arabic*)]
+    \item \textbf{Về mặt dữ liệu và tiền xử lý:} Đã khảo sát toàn diện 315 điểm du lịch Việt Nam, xử lý triệt để dữ liệu thiếu, chuẩn hóa và tách từ tiếng Việt bằng \texttt{underthesea}, kết hợp TF-IDF, TruncatedSVD (30 chiều) và chuẩn hóa $L_2$ nhằm khắc phục sự chi phối phương sai của biến \texttt{rating}.
+    \item \textbf{Về mặt mô hình hóa và đánh giá:} Đã thử nghiệm, tinh chỉnh và đối chiếu định lượng bốn thuật toán K-Means, Agglomerative Clustering, GMM và DBSCAN thông qua Elbow Method và ba chỉ số nội tại (Silhouette, Davies-Bouldin, Calinski-Harabasz). Mô hình tối ưu \textbf{K-Means ($k = 6$)} đạt Silhouette $= 0{,}1465$ và Calinski-Harabasz $= 33{,}89$.
+    \item \textbf{Về mặt phân tích ngữ nghĩa:} Đã giải thích rõ đặc trưng và đặt tên ý nghĩa thực tế cho cả 6 cụm du lịch Việt Nam, kèm bản đồ phân bố không gian PCA 2D và phân tích theo 6 vùng địa lý.
+    \item \textbf{Về mặt sản phẩm ứng dụng:} Đã hoàn thiện ứng dụng web tương tác bằng Streamlit (\texttt{app.py}) cùng cấu hình sẵn sàng triển khai miễn phí trên Render, hỗ trợ tra cứu cụm và dự đoán cụm + gợi ý Top 5 địa điểm tương đồng theo thời gian thực.
+\end{enumerate}
+
+\section{Đánh giá ưu điểm và hạn chế}
+\label{sec:uunhuocdiem}
+
+\subsection{Ưu điểm}
+\begin{itemize}[leftmargin=1.5cm]
+    \item Quy trình phân tích bài bản, tái lập được hoàn toàn thông qua các Jupyter Notebook độc lập và các tệp mô hình \texttt{.pkl} lưu trữ nhất quán.
+    \item Phát hiện và xử lý hợp lý vấn đề mất cân bằng phương sai giữa đặc trưng văn bản SVD và biến điểm số \texttt{rating} bằng chuẩn hóa $L_2$.
+    \item Giao diện web Demo trực quan, dễ thao tác, tích hợp sẵn biểu đồ tương tác Altair và chức năng gợi ý điểm du lịch tương đồng.
+\end{itemize}
+
+\subsection{Hạn chế còn tồn tại}
+\begin{itemize}[leftmargin=1.5cm]
+    \item Quy mô dữ liệu còn khiêm tốn (315 điểm, trung bình 5 điểm mỗi tỉnh cũ) và có 100/315 bản ghi khuyết trường \texttt{keywords}, khiến độ phủ từ vựng ở một số nhóm mô tả ngắn còn hạn chế.
+    \item Một số từ khóa và mô tả gốc tồn tại lỗi chính tả nhỏ (ví dụ: ``nghĩ dưỡng'' thay vì ``nghỉ dưỡng'') làm phân tán nhẹ trọng số TF-IDF; phương pháp biểu diễn TF-IDF + SVD chưa khai thác sâu ngữ cảnh ngữ nghĩa câu như các mô hình ngôn ngữ tiền huấn luyện (PhoBERT).
+    \item Các giá trị Silhouette ở mức khiêm tốn ($0{,}1465$) do bản chất nhiều điểm du lịch mang đặc tính giao thoa giữa nhiều loại hình (vừa có yếu tố lịch sử, vừa có cảnh quan thiên nhiên và chụp ảnh).
+\end{itemize}
+
+\section{Hướng phát triển trong tương lai}
+\label{sec:huongphattrien}
+
+Từ những hạn chế trên, đề tài có thể được mở rộng theo các hướng sau:
+\begin{enumerate}[label=\alph*)]
+    \item \textbf{Mở rộng và làm giàu dữ liệu:} Thu thập thêm hàng nghìn điểm du lịch kèm bình luận chi tiết của du khách và chuẩn hóa từ điển sửa lỗi chính tả tiếng Việt chuyên ngành du lịch.
+    \item \textbf{Nâng cấp biểu diễn văn bản:} Thử nghiệm nhúng câu tiếng Việt bằng mô hình Transformer như PhoBERT hoặc Sentence-Transformers đa ngôn ngữ để nắm bắt ngữ nghĩa sâu hơn thay cho TF-IDF thuần túy.
+    \item \textbf{Phát triển hệ thống gợi ý hành trình:} Kết hợp kết quả phân cụm theo loại hình với tọa độ địa lý (kinh độ, vĩ độ) để xây dựng bài toán gợi ý lịch trình du lịch thông minh theo từng vùng miền.
+\end{enumerate}
+
+\section{Lời kết}
+\label{sec:loiket}
+
+Học phần \textbf{\course} đã mang lại nền tảng lý thuyết vững chắc và kinh nghiệm thực chiến quý báu trong việc xử lý dữ liệu thực tế bằng các thuật toán Học không giám sát. Việc hoàn thiện đề tài giúp em nắm vững trọn vẹn quy trình khoa học dữ liệu từ khám phá dữ liệu, kỹ thuật đặc trưng, đánh giá mô hình đến triển khai sản phẩm web phục vụ người dùng cuối.

@@ -1,0 +1,47 @@
+% ==============================================================================
+% FRONTMATTER: COVER.TEX
+% Thiết kế trang bìa báo cáo học phần theo đúng nội dung của nhóm.
+% ==============================================================================
+
+\begin{titlepage}
+
+\begin{center}
+    % Tên Đại học và Khoa
+    {\large\bfseries \MakeUppercase{\university}}\\[0.25cm]
+    {\large\bfseries \MakeUppercase{\faculty}}\\[0.4cm]
+    \rule{4.0cm}{0.6pt}
+
+    \vspace{0.7cm}
+    % Logo trường ICTU
+    \ifx\logopath\empty\relax\else
+        \includegraphics[width=3.2cm, keepaspectratio]{\logopath}\\[0.7cm]
+    \fi
+
+    % Loại báo cáo và tên Học phần
+    {\Large\bfseries \MakeUppercase{\reporttype}}\\[0.35cm]
+    {\large\bfseries HỌC PHẦN: \MakeUppercase{\course}}\\[1.0cm]
+
+    % Đề tài nghiên cứu
+    {\large\bfseries ĐỀ TÀI}\\[0.35cm]
+    {\LARGE\bfseries \reporttitle}\\[0.3cm]
+    \ifx\reportsubtitle\empty\relax\else
+        {\normalsize\itshape \reportsubtitle}\\[0.3cm]
+    \fi
+
+    \vfill
+
+    % Thông tin Giảng viên hướng dẫn và Sinh viên thực hiện
+    \begin{tabular}{p{5.5cm}l}
+        \textbf{Giảng viên hướng dẫn:} & \supervisor \\[0.30cm]
+        \textbf{Sinh viên thực hiện:} & \studentname\ - \studentid \\[0.18cm]
+        & Hồ Viết Dũng - DTC235200120 \\[0.18cm]
+        & Tráng A Thư - DTC235200732 \\[0.30cm]
+        \textbf{Lớp:} & \studentclass \\
+    \end{tabular}
+
+    \vspace{1.2cm}
+    % Địa điểm và năm thực hiện
+    {\normalsize\bfseries \location, năm \reportyear}
+\end{center}
+
+\end{titlepage}
